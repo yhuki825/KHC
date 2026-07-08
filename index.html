@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHC | 内装工事・現場管理・営業代行・経営コンサル</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark:    '#080E20',
+                            primary: '#111827',
+                            navy:    '#1C2541',
+                            accent:  '#C9A84C',
+                            gold2:   '#E8C96A',
+                            light:   '#F5F6F8',
+                            card:    '#FFFFFF',
+                            text:    '#1F2937'
+                        }
+                    },
+                    fontFamily: {
+                        sans:  ['"Noto Sans JP"', 'sans-serif'],
+                        serif: ['"Cinzel"', 'serif'],
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%':   { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        shimmer: {
+                            '0%':   { backgroundPosition: '-200% center' },
+                            '100%': { backgroundPosition: '200% center' }
+                        },
+                        floatY: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%':      { transform: 'translateY(-12px)' }
+                        }
+                    },
+                    animation: {
+                        'fade-up':  'fadeUp 0.7s ease-out forwards',
+                        'shimmer':  'shimmer 3s linear infinite',
+                        'float':    'floatY 5s ease-in-out infinite'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== Base ===== */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { font-size: 16px; }
+        body { font-family: 'Noto Sans JP', sans-serif; }
+
+        /* ===== Custom Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #080E20; }
+        ::-webkit-scrollbar-thumb { background: #C9A84C; border-radius: 3px; }
+
+        /* ===== Utility ===== */
+        .font-serif-eng { font-family: 'Cinzel', serif; }
+
+        /* ===== Gold Gradient Text ===== */
+        .text-gold-gradient {
+            background: linear-gradient(90deg, #C9A84C 0%, #E8C96A 50%, #C9A84C 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* ===== Section Label ===== */
+        .section-label {
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #C9A84C;
+        }
+
+        /* ===== Divider Line ===== */
+        .gold-line {
+            display: block;
+            width: 48px;
+            height: 2px;
+            background: linear-gradient(90deg, #C9A84C, #E8C96A);
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+
+        /* ===== Hero Grid Background ===== */
+        .hero-grid {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ===== Service Tabs ===== */
+        .service-tab {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .service-tab::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .service-tab:hover::before,
+        .service-tab.active::before { opacity: 1; }
+        .service-tab.active {
+            border-color: #C9A84C !important;
+            color: #C9A84C;
+        }
+        .service-tab.active .tab-icon { color: #C9A84C; }
+
+        /* ===== Strength Card ===== */
+        .strength-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .strength-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        /* ===== Scroll Reveal ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== Profile Table ===== */
+        .profile-row {
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            padding: 1.25rem 0;
+        }
+        .profile-row:last-child { border-bottom: none; }
+
+        /* ===== Noise Texture Overlay ===== */
+        .noise::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* ===== CTA Button ===== */
+        .btn-gold {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #C9A84C 0%, #E8C96A 50%, #C9A84C 100%);
+            background-size: 200% auto;
+            transition: background-position 0.4s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-gold:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(201,168,76,0.35);
+        }
+
+        /* ===== Mobile Menu Transition ===== */
+        #mobile-menu {
+            transition: max-height 0.35s ease, opacity 0.35s ease;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        /* ===== Profile section text visibility ===== */
+        #profile .text-white\/65 p { color: rgba(255,255,255,0.78); }
+        #profile dl dd { color: rgba(255,255,255,0.88); }
+    </style>
+</head>
+
+<body class="bg-brand-light text-brand-text overflow-x-hidden antialiased">
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header id="site-header" class="fixed top-0 left-0 w-full z-50 transition-all duration-500">
+    <div class="absolute inset-0 bg-brand-dark/90 backdrop-blur-xl border-b border-white/5 shadow-2xl"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between">
+
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+            <span class="font-serif-eng text-2xl font-bold text-white tracking-[0.2em] group-hover:text-gold-gradient transition-colors duration-300">KHC</span>
+            <span class="w-px h-5 bg-white/20"></span>
+            <span class="text-[10px] text-white/50 tracking-[0.2em] font-light hidden sm:block">BUSINESS &amp; CONSTRUCTION</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="#about"     class="nav-link text-white/70 hover:text-brand-accent text-xs tracking-[0.15em] uppercase transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-accent after:transition-all after:duration-300 hover:after:w-full">Concept</a>
+            <a href="#services"  class="nav-link text-white/70 hover:text-brand-accent text-xs tracking-[0.15em] uppercase transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-accent after:transition-all after:duration-300 hover:after:w-full">Services</a>
+            <a href="#strengths" class="nav-link text-white/70 hover:text-brand-accent text-xs tracking-[0.15em] uppercase transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-accent after:transition-all after:duration-300 hover:after:w-full">Strength</a>
+            <a href="#profile"   class="nav-link text-white/70 hover:text-brand-accent text-xs tracking-[0.15em] uppercase transition-colors duration-200 relative after:absolute after:-bottom-1 after:left-0 after:w-0 after:h-px after:bg-brand-accent after:transition-all after:duration-300 hover:after:w-full">Profile</a>
+        </nav>
+
+        <!-- Mobile Toggle -->
+        <button id="menu-toggle" class="md:hidden w-10 h-10 flex items-center justify-center text-white/80 hover:text-brand-accent transition-colors" aria-label="メニューを開閉">
+            <i id="menu-icon" class="fa-solid fa-bars text-lg"></i>
+        </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="relative bg-brand-dark/95 border-t border-white/5 px-6">
+        <div class="py-6 space-y-1">
+            <a href="#about"     class="block py-3 text-white/70 hover:text-brand-accent text-sm tracking-widest uppercase transition-colors" onclick="closeMobileMenu()">Concept</a>
+            <a href="#services"  class="block py-3 text-white/70 hover:text-brand-accent text-sm tracking-widest uppercase transition-colors" onclick="closeMobileMenu()">Services</a>
+            <a href="#strengths" class="block py-3 text-white/70 hover:text-brand-accent text-sm tracking-widest uppercase transition-colors" onclick="closeMobileMenu()">Strength</a>
+            <a href="#profile"   class="block py-3 text-white/70 hover:text-brand-accent text-sm tracking-widest uppercase transition-colors" onclick="closeMobileMenu()">Profile</a>
+        </div>
+    </div>
+</header>
+
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-brand-dark noise">
+
+    <!-- Layered Background -->
+    <div class="absolute inset-0 hero-grid"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_20%_40%,rgba(28,37,65,0.6),transparent)]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_80%_70%,rgba(201,168,76,0.06),transparent)]"></div>
+
+    <!-- Floating Orbs -->
+    <div class="absolute top-1/4 right-1/4 w-72 h-72 bg-brand-accent/8 rounded-full blur-[80px] animate-float pointer-events-none"></div>
+    <div class="absolute bottom-1/3 left-1/5 w-56 h-56 bg-blue-800/15 rounded-full blur-[60px] animate-float pointer-events-none" style="animation-delay: 2s;"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 pt-28 pb-24 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10">
+
+        <!-- Text Block -->
+        <div class="lg:col-span-7 text-left">
+
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 border border-brand-accent/30 bg-brand-accent/5 px-4 py-2 rounded-full mb-8 backdrop-blur-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse"></span>
+                <span class="text-[10px] text-brand-accent font-semibold tracking-[0.2em] uppercase">Build &amp; Consulting Partner</span>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.1] tracking-tight mb-8">
+                現場を創り、<br>
+                <span class="text-gold-gradient">ビジネスを動かす。</span>
+            </h1>
+
+            <!-- Body -->
+            <p class="text-base sm:text-lg text-white/65 font-light leading-[2] max-w-xl mb-10">
+                KHCは、内装工事・現場管理で培った確固たる施工技術と、営業代行・経営コンサルによるビジネス推進力を掛け合わせ、お客様の挑戦と持続的な成長を力強く後押しします。
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="#services" class="btn-gold inline-flex items-center justify-center text-brand-dark font-bold text-sm tracking-wider px-8 py-4 rounded-xl shadow-lg">
+                    事業内容を見る
+                    <i class="fa-solid fa-arrow-right ml-2.5 text-xs"></i>
+                </a>
+                <a href="#about" class="inline-flex items-center justify-center border border-white/20 hover:border-brand-accent/60 text-white/70 hover:text-white text-sm tracking-wider font-medium px-8 py-4 rounded-xl transition-all duration-300 backdrop-blur-sm">
+                    私たちのビジョン
+                </a>
+            </div>
+        </div>
+
+        <!-- Visual Collage -->
+        <div class="lg:col-span-5 relative h-[360px] sm:h-[460px]">
+
+            <!-- Main Image -->
+            <div class="absolute top-0 right-0 w-[78%] h-[78%] rounded-2xl overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.5)] border border-white/10 transition-transform duration-500 hover:scale-[1.02]">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+                     alt="内装工事・現場デザインのイメージ"
+                     class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent"></div>
+            </div>
+
+            <!-- Sub Image -->
+            <div class="absolute bottom-0 left-0 w-[58%] h-[52%] rounded-2xl overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.5)] border-4 border-brand-dark transition-transform duration-500 hover:scale-[1.02] z-20">
+                <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80"
+                     alt="ビジネスコンサルティング・ミーティングのイメージ"
+                     class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent"></div>
+            </div>
+
+            <!-- Floating Badge -->
+            <div class="absolute top-1/2 left-[38%] -translate-x-1/2 -translate-y-1/2 z-30 bg-gradient-to-br from-brand-accent to-brand-gold2 text-brand-dark px-6 py-4 rounded-2xl shadow-[0_8px_30px_rgba(201,168,76,0.4)] flex flex-col items-center">
+                <span class="font-serif-eng text-xl font-bold tracking-widest leading-none">BUILD</span>
+                <span class="text-[9px] tracking-[0.25em] font-semibold opacity-75 mt-0.5">&amp; GROW</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Wave -->
+    <div class="absolute bottom-0 left-0 w-full z-10 leading-none">
+        <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" class="w-full h-[60px] sm:h-[80px]">
+            <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,10 1440,40 L1440,80 L0,80 Z" fill="#F5F6F8"/>
+        </svg>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     CONCEPT
+============================================================ -->
+<section id="about" class="py-28 bg-brand-light relative z-10">
+    <div class="max-w-7xl mx-auto px-6">
+
+        <!-- Section Header -->
+        <div class="text-center max-w-2xl mx-auto mb-20 reveal">
+            <span class="section-label">Concept &amp; Vision</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-brand-navy mt-3 mb-5 tracking-tight">
+                現場とビジネスのシナジー効果
+            </h2>
+            <span class="gold-line mb-6"></span>
+            <p class="text-gray-500 leading-[2] text-sm sm:text-base mt-6">
+                内装工事から経営コンサルタントまで、一見全く異なる分野を横断するKHC。<br class="hidden sm:block">
+                しかし私たちは確信しています。<br>本当にビジネスを伸ばすアイデアは、すべて「現場（Reality）」にあります。
+            </p>
+        </div>
+
+        <!-- Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            <!-- Card 1 -->
+            <div class="reveal bg-white rounded-3xl p-8 shadow-sm border border-gray-100/80 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-navy/5 to-brand-navy/10 flex items-center justify-center mb-6 group-hover:bg-gradient-to-br group-hover:from-brand-accent/10 group-hover:to-brand-accent/20 transition-all duration-300">
+                    <i class="fa-solid fa-compass-drafting text-2xl text-brand-accent"></i>
+                </div>
+                <h3 class="text-lg font-bold text-brand-navy mb-3">確かな施工と徹底した管理</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    内装工事および現場管理において、一切の妥協のない施工品質を約束。細部を大切にし、安全性と美観を完全にコントロールします。
+                </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="reveal bg-white rounded-3xl p-8 shadow-sm border border-gray-100/80 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group" style="transition-delay: 0.1s;">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-navy/5 to-brand-navy/10 flex items-center justify-center mb-6 group-hover:bg-gradient-to-br group-hover:from-brand-accent/10 group-hover:to-brand-accent/20 transition-all duration-300">
+                    <i class="fa-solid fa-chart-line text-2xl text-brand-accent"></i>
+                </div>
+                <h3 class="text-lg font-bold text-brand-navy mb-3">結果を出す営業代行</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    現場でのリアルな顧客ニーズの分析力を生かし、的確で効果的なセールス戦略を構築。泥臭い行動力とロジカルなアプローチで新規開拓を加速させます。
+                </p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="reveal bg-white rounded-3xl p-8 shadow-sm border border-gray-100/80 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group" style="transition-delay: 0.2s;">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-navy/5 to-brand-navy/10 flex items-center justify-center mb-6 group-hover:bg-gradient-to-br group-hover:from-brand-accent/10 group-hover:to-brand-accent/20 transition-all duration-300">
+                    <i class="fa-solid fa-lightbulb text-2xl text-brand-accent"></i>
+                </div>
+                <h3 class="text-lg font-bold text-brand-navy mb-3">実務主義の経営コンサル</h3>
+                <p class="text-gray-500 leading-relaxed text-sm">
+                    机上の空論ではない、実務に即した具体的な経営戦略を提案。課題の抽出から実行フェーズまで、お客様に伴走し泥臭く支援します。
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     SERVICES
+============================================================ -->
+<section id="services" class="py-28 bg-brand-dark text-white relative overflow-hidden noise">
+
+    <!-- Background Decoration -->
+    <div class="absolute -top-48 -left-48 w-[500px] h-[500px] bg-brand-accent/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute -bottom-48 -right-48 w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 z-10">
+
+        <!-- Section Header -->
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+            <span class="section-label">Our Services</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-3 mb-5 tracking-tight">事業内容</h2>
+            <span class="gold-line mb-6"></span>
+            <p class="text-white/50 leading-[2] text-sm sm:text-base mt-6">
+                内装工事・現場ディレクションという空間を形創る領域から、<br>営業代行・経営コンサルというビジネスそのものを躍進させる領域まで一貫して支援します。
+            </p>
+        </div>
+
+        <!-- Tab Buttons -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10 reveal">
+            <button onclick="switchTab(0)" class="service-tab active py-5 px-4 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center focus:outline-none">
+                <i class="tab-icon fa-solid fa-hammer text-xl mb-3 text-white/40 transition-colors duration-300"></i>
+                <span class="font-semibold text-xs tracking-wider">01. 内装工事</span>
+            </button>
+            <button onclick="switchTab(1)" class="service-tab py-5 px-4 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center focus:outline-none">
+                <i class="tab-icon fa-solid fa-clipboard-check text-xl mb-3 text-white/40 transition-colors duration-300"></i>
+                <span class="font-semibold text-xs tracking-wider">02. 現場管理</span>
+            </button>
+            <button onclick="switchTab(2)" class="service-tab py-5 px-4 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center focus:outline-none">
+                <i class="tab-icon fa-solid fa-handshake text-xl mb-3 text-white/40 transition-colors duration-300"></i>
+                <span class="font-semibold text-xs tracking-wider">03. 営業代行</span>
+            </button>
+            <button onclick="switchTab(3)" class="service-tab py-5 px-4 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center focus:outline-none">
+                <i class="tab-icon fa-solid fa-building-user text-xl mb-3 text-white/40 transition-colors duration-300"></i>
+                <span class="font-semibold text-xs tracking-wider">04. 経営コンサル</span>
+            </button>
+        </div>
+
+        <!-- Service Content Area -->
+        <div class="bg-white/5 border border-white/10 rounded-3xl p-8 sm:p-12 backdrop-blur-sm min-h-[380px]">
+
+            <!-- Service 1: 内装工事 -->
+            <div id="service-content-0" class="service-content-pane grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-5 h-[260px] sm:h-[340px] rounded-2xl overflow-hidden relative shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80"
+                         alt="内装工事・施工現場の様子"
+                         class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/60 to-transparent"></div>
+                </div>
+                <div class="lg:col-span-7 space-y-5">
+                    <span class="section-label">Interior Construction</span>
+                    <h3 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">確固たる仕上がりを提供する<br class="hidden sm:block">内装工事</h3>
+                    <p class="text-white/70 leading-[2] text-sm sm:text-base">
+                        店舗・オフィス・住宅など各種空間の内装仕上工事に対応。見た目の美しさはもちろんのこと、快適かつ実用的なレイアウト設計と耐久性のある高品質な施工を行います。
+                    </p>
+                    <div class="border-t border-white/10 pt-5">
+                        <h4 class="text-brand-accent font-semibold text-xs tracking-widest mb-4 uppercase">主な対応領域</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-white/65">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>店舗・オフィス内装リニューアル</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>ボード・クロス・壁面床仕上工事</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>住宅・マンション内装リノベーション</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>各種造作・パーテーション施工</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 2: 現場管理 -->
+            <div id="service-content-1" class="service-content-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-5 h-[260px] sm:h-[340px] rounded-2xl overflow-hidden relative shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=700&q=80"
+                         alt="現場管理・安全管理のイメージ"
+                         class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/60 to-transparent"></div>
+                </div>
+                <div class="lg:col-span-7 space-y-5">
+                    <span class="section-label">Construction Management</span>
+                    <h3 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">安全性と効率化を担保する<br class="hidden sm:block">現場管理</h3>
+                    <p class="text-white/70 leading-[2] text-sm sm:text-base">
+                        建設・内装工事の現場をスムーズに円滑化するための管理業務全般を引き受けます。徹底した安全第一主義・適切な予算管理・確実な工程管理により、工期通りの円滑な引き渡しを実現します。
+                    </p>
+                    <div class="border-t border-white/10 pt-5">
+                        <h4 class="text-brand-accent font-semibold text-xs tracking-widest mb-4 uppercase">主な対応領域</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-white/65">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>工程表作成・スケジュール進行管理</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>安全管理・コンプライアンス遵守</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>施工パートナー企業との調整・ディレクション</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>品質管理（チェック・検査立会）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 3: 営業代行 -->
+            <div id="service-content-2" class="service-content-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-5 h-[260px] sm:h-[340px] rounded-2xl overflow-hidden relative shadow-2xl">
+                    <img src="geralt-shaking-hands-3091906.jpg"
+                         alt="契約成立・握手・営業の様子"
+                         class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/60 to-transparent"></div>
+                </div>
+                <div class="lg:col-span-7 space-y-5">
+                    <span class="section-label">Sales Agency</span>
+                    <h3 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">お客様に代わり開拓を担う<br class="hidden sm:block">営業代行</h3>
+                    <p class="text-white/70 leading-[2] text-sm sm:text-base">
+                        貴社の商材やサービスをより多くの顧客へ届けるべく、営業プロフェッショナルとして代行活動を行います。営業ノウハウがない、または人的リソースが不足している企業様への最適なソリューションです。
+                    </p>
+                    <div class="border-t border-white/10 pt-5">
+                        <h4 class="text-brand-accent font-semibold text-xs tracking-widest mb-4 uppercase">主な対応領域</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-white/65">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>BtoB営業戦略構築・ターゲット選定</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>新規テレアポおよびアプローチ代行</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>商談実施・提案資料カスタマイズ</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>成約に向けたパイプライン管理</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 4: 経営コンサル -->
+            <div id="service-content-3" class="service-content-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-5 h-[260px] sm:h-[340px] rounded-2xl overflow-hidden relative shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80"
+                         alt="ホワイトボードを使ったコンサルティングミーティング"
+                         class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/60 to-transparent"></div>
+                </div>
+                <div class="lg:col-span-7 space-y-5">
+                    <span class="section-label">Business Consulting</span>
+                    <h3 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">事業課題を突破する<br class="hidden sm:block">経営コンサル</h3>
+                    <p class="text-white/70 leading-[2] text-sm sm:text-base">
+                        小規模事業者から中小企業まで、多岐にわたる経営課題に寄り添い本質的な改善策を提案します。数字の分析に留まらず、現場で働く社員へのヒアリングやオペレーション改善まで現場視点のアドバイスを行います。
+                    </p>
+                    <div class="border-t border-white/10 pt-5">
+                        <h4 class="text-brand-accent font-semibold text-xs tracking-widest mb-4 uppercase">主な対応領域</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-white/65">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>業務プロセス（オペレーション）の効率化</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>コスト削減・原価管理の見直し</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>新規事業計画・ビジョン策定サポート</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-accent text-xs"></i>マーケティング・認知拡大プロデュース</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     STRENGTHS
+============================================================ -->
+<section id="strengths" class="py-28 bg-brand-light relative">
+    <div class="max-w-7xl mx-auto px-6">
+
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto mb-20 reveal">
+            <span class="section-label">Why Us</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-brand-navy mt-3 mb-5 tracking-tight">KHCが選ばれる理由</h2>
+            <span class="gold-line mb-6"></span>
+            <p class="text-gray-500 leading-[2] text-sm sm:text-base mt-6">
+                私たちは単なる外注先ではありません。<br>お客様のビジネスの一部となり、「現場」と「戦略」を最適化する頼れる事業パートナーです。
+            </p>
+        </div>
+
+        <!-- Layout: Image + Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+            <!-- Image -->
+            <div class="order-2 lg:order-1 relative rounded-3xl overflow-hidden shadow-2xl h-[360px] sm:h-[460px] reveal">
+                <img src="https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?auto=format&fit=crop&w=800&q=80"
+                     alt="ビジネスコミュニケーションを行うメンバー"
+                     class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-brand-navy/20 to-transparent"></div>
+
+                <!-- Overlay Card -->
+                <div class="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-md p-6 rounded-2xl shadow-xl border border-gray-100">
+                    <div class="flex items-center gap-4 mb-2">
+                        <span class="font-serif-eng text-3xl font-bold text-brand-accent leading-none">01</span>
+                        <h4 class="font-bold text-brand-navy text-sm leading-snug">現場主義だから、アイデアがブレない</h4>
+                    </div>
+                    <p class="text-gray-500 text-xs leading-relaxed">
+                        すべてのプロジェクトは現場の「生の声」から出発します。だからこそ、机上の理論ではなく、実際に機能する解決策を提供できます。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Strength Points -->
+            <div class="order-1 lg:order-2 space-y-5">
+
+                <div class="strength-card reveal bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-5">
+                    <div class="w-11 h-11 rounded-xl bg-brand-navy/5 flex items-center justify-center shrink-0">
+                        <span class="font-serif-eng font-bold text-base text-brand-accent">01</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-brand-navy mb-2">現場と経営を繋ぐ「一気通貫」の俯瞰力</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            内装・施工管理から営業・経営課題の解決までカバーするため、現場で起きているミスマッチを即座に経営層にフィードバックし、最短距離で最適化できます。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="strength-card reveal bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-5" style="transition-delay: 0.1s;">
+                    <div class="w-11 h-11 rounded-xl bg-brand-navy/5 flex items-center justify-center shrink-0">
+                        <span class="font-serif-eng font-bold text-base text-brand-accent">02</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-brand-navy mb-2">泥臭い行動とデジタル・ロジックの共存</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            営業代行においてもコンサルにおいても、単なるアドバイスシート作りではなく、実際に成果が出るまでアクションをおこす実働のサポートを惜しみません。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="strength-card reveal bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-5" style="transition-delay: 0.2s;">
+                    <div class="w-11 h-11 rounded-xl bg-brand-navy/5 flex items-center justify-center shrink-0">
+                        <span class="font-serif-eng font-bold text-base text-brand-accent">03</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-brand-navy mb-2">荒川区から、全国の挑戦を支える機動力</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            東京都荒川区南千住をベースとし、フットワーク軽く首都圏はもちろん全国へのサポート体制を築いています。
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     PROFILE
+============================================================ -->
+<section id="profile" class="py-28 bg-brand-dark text-white relative overflow-hidden noise">
+
+    <!-- Background Decoration -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_10%_80%,rgba(28,37,65,0.6),transparent)] pointer-events-none"></div>
+    <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-brand-accent/4 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 z-10">
+
+        <!-- Section Header -->
+        <div class="text-center max-w-2xl mx-auto mb-20 reveal">
+            <span class="section-label">Profile</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-3 mb-5 tracking-tight">事業者概要</h2>
+            <span class="gold-line mb-6"></span>
+            <p class="text-white/50 leading-[2] text-sm sm:text-base mt-6">
+                KHCはお客様と共に歩み、未来をビルドアップする信頼のパートナーです。
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+            <!-- Statement Column -->
+            <div class="lg:col-span-6 space-y-6 reveal">
+                <span class="section-label">Representative Statement</span>
+                <h3 class="text-2xl sm:text-3xl font-bold leading-snug mt-2">「真摯に、実直に、成果で応える」</h3>
+                <div class="text-white/75 space-y-4 text-sm leading-[2]">
+                    <p>
+                        私たちのミッションは、お客様が誇りを持って事業を前に進められる環境を創ることです。
+                    </p>
+                    <p>
+                        内装という物質的な「空間」を創り上げる技術と、営業や経営という無形の「事業」を後押しするコンサルティング力。これらを一つに統合したKHCだからこそできる、多角的かつ丁寧なアプローチをお約束します。
+                    </p>
+                    <p>
+                        信頼していただけるビジネスパートナーとして、常に最善を尽くし邁進いたします。
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-white/10">
+                    <span class="text-xs text-white/50 block mb-1 tracking-wider">KHC 代表</span>
+                    <span class="text-xl font-bold tracking-[0.1em]">菊地 優輔</span>
+                </div>
+            </div>
+
+            <!-- Info Table Column -->
+            <div class="lg:col-span-6 reveal" style="transition-delay: 0.15s;">
+                <div class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden backdrop-blur-sm">
+                    <div class="px-8 py-5 border-b border-white/10">
+                        <h4 class="text-xs font-bold text-brand-accent tracking-[0.2em] uppercase">基本情報</h4>
+                    </div>
+                    <dl class="px-8 py-2">
+                        <div class="profile-row flex flex-col sm:flex-row gap-2 sm:gap-0">
+                            <dt class="sm:w-2/5 text-xs font-semibold text-white/40 tracking-wider uppercase pt-0.5">屋号 / Brand Name</dt>
+                            <dd class="sm:w-3/5 text-sm text-white font-medium">KHC</dd>
+                        </div>
+                        <div class="profile-row flex flex-col sm:flex-row gap-2 sm:gap-0">
+                            <dt class="sm:w-2/5 text-xs font-semibold text-white/40 tracking-wider uppercase pt-0.5">代表者 / Representative</dt>
+                            <dd class="sm:w-3/5 text-sm text-white font-medium">
+                                菊地 優輔
+                                <span class="text-xs text-white/40 ml-2">Yusuke Kikuchi</span>
+                            </dd>
+                        </div>
+                        <div class="profile-row flex flex-col sm:flex-row gap-2 sm:gap-0">
+                            <dt class="sm:w-2/5 text-xs font-semibold text-white/40 tracking-wider uppercase pt-0.5">所在地 / Address</dt>
+                            <dd class="sm:w-3/5 text-sm text-white/85 font-light leading-relaxed">
+                                〒116-0003<br>
+                                東京都荒川区南千住
+                            </dd>
+                        </div>
+                        <div class="profile-row flex flex-col sm:flex-row gap-2 sm:gap-0">
+                            <dt class="sm:w-2/5 text-xs font-semibold text-white/40 tracking-wider uppercase pt-0.5">事業内容 / Businesses</dt>
+                            <dd class="sm:w-3/5">
+                                <ul class="space-y-2 text-sm text-white/80">
+                                    <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-accent shrink-0"></span><span class="text-white/85">内装工事の施工</span></li>
+                                    <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-accent shrink-0"></span><span class="text-white/85">建設・内装における現場管理業務</span></li>
+                                    <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-accent shrink-0"></span><span class="text-white/85">各種サービス・商材の営業代行</span></li>
+                                    <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-brand-accent shrink-0"></span><span class="text-white/85">小規模・中堅企業向け経営コンサルティング</span></li>
+                                </ul>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer class="bg-[#050A16] text-white/40 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+
+        <!-- Brand -->
+        <div class="text-center md:text-left">
+            <span class="font-serif-eng text-xl font-bold text-white tracking-[0.2em] block mb-1">KHC</span>
+            <span class="text-[10px] tracking-[0.2em] text-white/30 uppercase">Integrated Industrial Partner</span>
+        </div>
+
+        <!-- Nav Links -->
+        <nav class="flex items-center gap-6 text-xs tracking-widest">
+            <a href="#about"     class="hover:text-brand-accent transition-colors">Concept</a>
+            <a href="#services"  class="hover:text-brand-accent transition-colors">Services</a>
+            <a href="#strengths" class="hover:text-brand-accent transition-colors">Strength</a>
+            <a href="#profile"   class="hover:text-brand-accent transition-colors">Profile</a>
+        </nav>
+
+        <!-- Copyright -->
+        <div class="text-center md:text-right text-xs">
+            <p class="mb-1">東京都荒川区南千住</p>
+            <p>&copy; 2026 KHC. All Rights Reserved.</p>
+        </div>
+    </div>
+</footer>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+    /* ===== Service Tab Switching ===== */
+    function switchTab(index) {
+        document.querySelectorAll('.service-tab').forEach((tab, i) => {
+            tab.classList.toggle('active', i === index);
+        });
+        document.querySelectorAll('.service-content-pane').forEach((pane, i) => {
+            pane.classList.toggle('hidden', i !== index);
+        });
+    }
+
+    /* ===== Mobile Menu ===== */
+    const menuToggle  = document.getElementById('menu-toggle');
+    const mobileMenu  = document.getElementById('mobile-menu');
+    const menuIcon    = document.getElementById('menu-icon');
+    let menuOpen = false;
+
+    function closeMobileMenu() {
+        menuOpen = false;
+        mobileMenu.classList.remove('open');
+        menuIcon.className = 'fa-solid fa-bars text-lg';
+    }
+
+    menuToggle.addEventListener('click', () => {
+        menuOpen = !menuOpen;
+        mobileMenu.classList.toggle('open', menuOpen);
+        menuIcon.className = menuOpen ? 'fa-solid fa-xmark text-lg' : 'fa-solid fa-bars text-lg';
+    });
+
+    /* ===== Scroll Reveal (Intersection Observer) ===== */
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ===== Header Shrink on Scroll ===== */
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+        header.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+</script>
+
+</body>
+</html>
